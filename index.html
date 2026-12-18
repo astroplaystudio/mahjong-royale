@@ -64,18 +64,46 @@
   .lvlBtn small{display:block;font-size:12px;color:#ffe9a8;min-height:15px}
   .lvlBtn.locked{opacity:.38;cursor:not-allowed}
   .lvlBtn.current{border-color:#ffe259;box-shadow:0 0 14px rgba(255,215,0,.8)}
-  /* Roadmap */
-  .roadPanel{max-width:640px}
-  #roadScroll{height:min(62dvh,560px);overflow-y:auto;overflow-x:hidden;border:2px solid #c9a227;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#0d5a5e,#04282c 75%);position:relative;scroll-behavior:smooth}
-  #roadInner{position:relative;width:100%}
+  /* Roadmap — FULL SCREEN, Candy Crush style */
+  #levelOverlay{padding:0;z-index:1600;background:#04282c}
+  #storeOverlay{z-index:1700}
+  #choiceOverlay{z-index:1800}
+  .roadPanel{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:none;border-radius:0;padding:0;
+    display:flex;flex-direction:column;overflow:hidden;text-align:left;
+    background:radial-gradient(ellipse at 50% 0%,#0d5a5e 0%,#07393e 48%,#032126 100%);box-shadow:none}
+  .roadTopbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;
+    background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.28));border-bottom:3px solid #c9a227;z-index:5}
+  .roadTitle{font-size:clamp(22px,4.5vw,36px);font-weight:bold;letter-spacing:2px;color:#f5d76e;
+    text-shadow:0 2px 6px #000,0 0 18px rgba(245,215,110,.45);white-space:nowrap}
+  .roadSpacer{flex:1}
+  .roadLegend{flex:0 0 auto;text-align:center;padding:6px 10px;font-size:clamp(13px,2.4vw,17px);color:#ffe9a8;
+    background:rgba(0,0,0,.32);border-bottom:1.5px solid rgba(201,162,39,.55);z-index:5}
+  #roadScroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;border:none;border-radius:0;position:relative;
+    scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    background:
+      radial-gradient(circle at 12% 18%,rgba(245,215,110,.20),transparent 30%),
+      radial-gradient(circle at 88% 62%,rgba(46,230,107,.15),transparent 32%),
+      radial-gradient(circle at 50% 100%,rgba(245,215,110,.14),transparent 42%),
+      linear-gradient(180deg,#0a4a4f 0%,#07393e 38%,#04282c 100%)}
+  #roadInner{position:relative;width:min(920px,100%);margin:0 auto}
   #roadSvg{position:absolute;inset:0;width:100%;height:100%}
-  .roadNode{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;border:3px solid #c9a227;background:linear-gradient(180deg,#1a7a80,#0c4a50);color:#fff;font-family:inherit;font-size:20px;font-weight:bold;cursor:pointer;box-shadow:0 5px 0 #7a5c10,0 8px 16px rgba(0,0,0,.55);z-index:2}
-  .roadNode small{display:block;font-size:11px;color:#ffe259;letter-spacing:1px;min-height:13px}
-  .roadNode.done{background:linear-gradient(180deg,#2e9e4f,#176b32);border-color:#f5d76e}
-  .roadNode.current{background:linear-gradient(180deg,#f5d76e,#c9a227);color:#1d1500;border-color:#fff2b0;animation:roadPulse 1s ease-in-out infinite}
+  .roadDecor{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:1;opacity:.58;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}
+  .roadMarker{position:absolute;transform:translate(-50%,-50%);z-index:2;pointer-events:none;white-space:nowrap;
+    background:rgba(0,0,0,.55);border:2px solid #f5d76e;color:#ffe9a8;border-radius:999px;padding:6px 16px;
+    font-size:clamp(14px,2.6vw,19px);font-weight:bold;letter-spacing:1px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+  .roadNode{position:absolute;width:clamp(74px,15vmin,98px);height:clamp(74px,15vmin,98px);
+    transform:translate(-50%,-50%);border-radius:50%;border:4px solid #c9a227;
+    background:radial-gradient(circle at 35% 28%,#2a9aa1,#14666b 55%,#0a4046);color:#fff;font-family:inherit;
+    font-size:clamp(25px,5vmin,34px);font-weight:bold;cursor:pointer;
+    box-shadow:0 6px 0 #7a5c10,0 10px 20px rgba(0,0,0,.6),inset 0 3px 6px rgba(255,255,255,.35);z-index:3}
+  .roadNode small{display:block;font-size:clamp(11px,2.2vmin,14px);color:#ffe259;letter-spacing:1px;min-height:15px;line-height:1.1}
+  .roadNode.done{background:radial-gradient(circle at 35% 28%,#4cc96f,#2e9e4f 55%,#176b32);border-color:#f5d76e}
+  .roadNode.current{background:radial-gradient(circle at 35% 28%,#fff2b0,#f5d76e 52%,#c9a227);color:#1d1500;border-color:#fff2b0;animation:roadPulse 1s ease-in-out infinite}
   .roadNode.current small{color:#7a5c10}
-  .roadNode.locked{background:linear-gradient(180deg,#5a6466,#333b3d);border-color:#7d8a8c;color:#cfd8da;opacity:.75;cursor:not-allowed;box-shadow:none}
-  @keyframes roadPulse{50%{transform:scale(1.14);box-shadow:0 0 0 6px rgba(255,226,89,.45),0 0 30px 8px rgba(255,215,0,.75)}}
+  .roadNode.locked{background:radial-gradient(circle at 35% 28%,#7d8a8c,#5a6466 55%,#333b3d);border-color:#9fb0b2;color:#e6eeee;opacity:.82;cursor:not-allowed;box-shadow:0 4px 10px rgba(0,0,0,.45)}
+  .roadNode.milestone{border-width:5px;box-shadow:0 6px 0 #7a5c10,0 0 0 4px rgba(245,215,110,.55),0 12px 24px rgba(0,0,0,.65)}
+  @keyframes roadPulse{50%{transform:translate(-50%,-50%) scale(1.14);box-shadow:0 0 0 8px rgba(255,226,89,.45),0 0 34px 10px rgba(255,215,0,.8)}}
   /* Store */
   .storeItem{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.35);border:2px solid #c9a227;border-radius:16px;padding:12px;margin:10px 0;text-align:left;flex-wrap:wrap}
   .storeItem .info{flex:1;min-width:130px}
@@ -85,6 +113,28 @@
   .buyBtn:active{transform:translateY(2px)}
   .buyBtn.cant{opacity:.45}
   #adCoinsBtn{background:linear-gradient(180deg,#2e9e4f,#176b32);color:#fff;border-color:#7be495}
+
+  /* Start screen */
+  #startOverlay{z-index:1400;background:radial-gradient(ellipse at 50% 0%,rgba(13,90,94,.96),rgba(3,33,38,.97) 75%)}
+  .startPanel{background:transparent;border:none;box-shadow:none;max-width:560px}
+  .startTitle{font-size:clamp(38px,9vw,68px);font-weight:bold;letter-spacing:3px;line-height:1.08;
+    background:linear-gradient(180deg,#fff2b0,#f5d76e 45%,#c9a227 75%,#8a6d1a);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.8)) drop-shadow(0 0 22px rgba(245,215,110,.35));margin:6px 0 2px}
+  .startSub{color:#ffe9a8;font-size:clamp(15px,3vw,19px);letter-spacing:2px;margin-bottom:14px}
+  .startTiles{display:flex;justify-content:center;gap:10px;margin:14px 0 18px}
+  .miniTile{width:clamp(48px,11vw,68px);height:clamp(62px,14vw,88px);border-radius:12%;font-size:clamp(26px,6vw,38px);
+    background:linear-gradient(145deg,#fffdf4,#f7ecd2 55%,#e8d9b0);border:2px solid #c9a227;
+    box-shadow:3px 5px 0 #8a6d1a,5px 8px 12px rgba(0,0,0,.55),inset 0 2px 3px #fff;
+    display:flex;align-items:center;justify-content:center;animation:tileFloat 2.4s ease-in-out infinite}
+  .miniTile:nth-child(2){animation-delay:.3s}.miniTile:nth-child(3){animation-delay:.6s}
+  .miniTile:nth-child(4){animation-delay:.9s}.miniTile:nth-child(5){animation-delay:1.2s}
+  @keyframes tileFloat{50%{transform:translateY(-9px)}}
+  .startStats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0 16px}
+  #playBtn{background:linear-gradient(180deg,#f5d76e,#c9a227);color:#1d1500;border-color:#fff2b0;
+    font-size:clamp(24px,5.5vw,34px);padding:16px 22px;border-radius:20px;letter-spacing:2px;
+    box-shadow:0 6px 0 #7a5c10,0 0 30px rgba(245,215,110,.55)}
+  .startRow{display:flex;gap:10px}
+  .startRow .bigBtn{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -110,6 +160,23 @@
 </div>
 <div id="toast"></div>
 
+<div class="overlay" id="startOverlay"><div class="panel startPanel">
+  <div class="startTiles"><div class="miniTile">🐉</div><div class="miniTile">🌸</div><div class="miniTile">👑</div><div class="miniTile">🎋</div><div class="miniTile">🪙</div></div>
+  <div class="startTitle">MAHJONG<br>ROYALE</div>
+  <div class="startSub">👑 MATCH • CLEAR • WIN 👑</div>
+  <div class="startStats">
+    <div class="pill" id="startCoins">🪙 0</div>
+    <div class="pill" id="startLevel">Level 1</div>
+    <div class="pill" id="startStars">⭐ 0</div>
+  </div>
+  <button class="bigBtn" id="playBtn">▶ PLAY</button>
+  <div class="startRow">
+    <button class="bigBtn" id="startRoadBtn">🗺️ Roadmap</button>
+    <button class="bigBtn" id="startStoreBtn">🛒 Store</button>
+    <button class="bigBtn" id="startSoundBtn">🔊 Sound</button>
+  </div>
+</div></div>
+
 <div class="overlay" id="pauseOverlay"><div class="panel">
   <h1>⏸ PAUSED</h1>
   <p id="pauseInfo"></p>
@@ -118,14 +185,21 @@
   <button class="bigBtn" id="levelsBtn">🗺️ Roadmap</button>
   <button class="bigBtn" id="pauseStoreBtn">🛒 Store</button>
   <button class="bigBtn" id="pauseFsBtn">⛶ FULL SCREEN</button>
+  <button class="bigBtn" id="pauseHomeBtn">🏠 Home</button>
 </div></div>
 
 <div class="overlay" id="levelOverlay"><div class="panel roadPanel">
-  <h1>🗺️ ROADMAP</h1>
-  <p>50 levels. Finish a level to unlock the next.<br>🟢 Done &nbsp; 🟡 You are here &nbsp; 🔒 Locked</p>
+  <div class="roadTopbar">
+    <div class="roadTitle">🗺️ ROADMAP</div>
+    <div class="pill" id="roadCoins">🪙 0</div>
+    <div class="pill" id="roadStars">⭐ 0</div>
+    <div class="pill" id="roadLevel">Level 1 / 50</div>
+    <div class="roadSpacer"></div>
+    <button class="iconBtn" id="storeFromRoadBtn">🛒 Store</button>
+    <button class="iconBtn" id="levelCloseBtn">✖ Close</button>
+  </div>
+  <div class="roadLegend">⬆ Scroll up for higher levels &nbsp;•&nbsp; 🟢 Done &nbsp; 🟡 You are here &nbsp; 🔒 Locked</div>
   <div id="roadScroll"><div id="roadInner"></div></div>
-  <button class="bigBtn" id="storeFromRoadBtn">🛒 Store</button>
-  <button class="bigBtn" id="levelCloseBtn">✖ Close</button>
 </div></div>
 
 <div class="overlay" id="storeOverlay"><div class="panel">
@@ -151,6 +225,7 @@
   <button class="bigBtn" id="nextBtn">▶ Next Level</button>
   <button class="bigBtn" id="replayBtn">🔄 Replay</button>
   <button class="bigBtn" id="winLevelsBtn">🗺️ Roadmap</button>
+  <button class="bigBtn" id="winHomeBtn">🏠 Home</button>
 </div></div>
 
 <div class="overlay" id="loseOverlay"><div class="panel">
@@ -314,6 +389,22 @@ function updateHUD(){
   $('shuffleCnt').textContent=save.shuffles>0?('Owned: '+save.shuffles):'📺 Ad / 🛒 Store';
   $('undoCnt').textContent=save.undos>0?('Owned: '+save.undos):'📺 Ad / 🛒 Store';
   $('soundBtn').textContent=save.sound?'🔊':'🔇';
+  if($('startSoundBtn'))$('startSoundBtn').textContent=save.sound?'🔊 Sound ON':'🔇 Sound OFF';
+  updateStartStats();
+}
+function totalStars(){var t=0;for(var k in save.stars)t+=save.stars[k]||0;return t;}
+function updateStartStats(){
+  if(!$('startCoins'))return;
+  $('startCoins').textContent='🪙 '+save.coins;
+  $('startLevel').textContent='Level '+save.unlocked+' / '+MAX_LEVEL;
+  $('startStars').textContent='⭐ '+totalStars()+' / '+(MAX_LEVEL*3);
+  $('playBtn').textContent='▶ PLAY — Level '+save.unlocked;
+}
+function showStart(){
+  paused=true;
+  ['pauseOverlay','winOverlay','loseOverlay','levelOverlay','storeOverlay','choiceOverlay'].forEach(function(id){$(id).classList.remove('show');});
+  updateStartStats();updateHUD();
+  $('startOverlay').classList.add('show');
 }
 function startTimer(){
   clearInterval(timerId);
@@ -406,7 +497,7 @@ function winLevel(){
   $('winOverlay').classList.add('show');
   updateHUD();
 }
-function newLevel(lv){
+function newLevel(lv,quiet){
   level=lv;save.level=lv;persist();
   var pos=makePositions(lv);
   tiles=pos.map(function(p,i){return{id:i,x:p.x,y:p.y,z:p.z,type:0,removed:false,el:null};});
@@ -414,9 +505,9 @@ function newLevel(lv){
   totalTiles=tiles.length;removedCount=0;selected=null;
   hintsUsed=0;moves=0;
   undoStack=[];seconds=0;paused=false;gameOver=false;
-  ['pauseOverlay','winOverlay','loseOverlay','levelOverlay','storeOverlay','choiceOverlay'].forEach(function(id){$(id).classList.remove('show');});
+  ['pauseOverlay','winOverlay','loseOverlay','levelOverlay','storeOverlay','choiceOverlay','startOverlay'].forEach(function(id){$(id).classList.remove('show');});
   render();startTimer();
-  toast('👑 Level '+lv+' — match two free tiles!');
+  if(!quiet)toast('👑 Level '+lv+' — match two free tiles!');
 }
 /* ================= Buttons ================= */
 /* Dual route: use owned inventory, else choice panel (ad or store) */
@@ -446,7 +537,7 @@ $('choiceStoreBtn').addEventListener('click',function(){
 $('choiceCloseBtn').addEventListener('click',function(){
   pendingChoice=null;
   $('choiceOverlay').classList.remove('show');
-  if(!gameOver&&!$('pauseOverlay').classList.contains('show'))paused=false;
+  if(!gameOver&&!$('pauseOverlay').classList.contains('show')&&!$('startOverlay').classList.contains('show'))paused=false;
 });
 $('hintBtn').addEventListener('click',function(){
   if(paused||gameOver)return;
@@ -493,49 +584,90 @@ function goFullscreen(){
 }
 $('fsBtn').addEventListener('click',goFullscreen);
 $('pauseFsBtn').addEventListener('click',goFullscreen);
-$('soundBtn').addEventListener('click',function(){
+function toggleSound(){
   save.sound=!save.sound;persist();updateHUD();
   toast(save.sound?'🔊 Sound ON':'🔇 Sound OFF');
   if(save.sound)sndClick();
-});
+}
+$('soundBtn').addEventListener('click',toggleSound);
+$('startSoundBtn').addEventListener('click',toggleSound);
 $('pauseBtn').addEventListener('click',function(){
   paused=true;
   $('pauseInfo').innerHTML='Level '+level+' • Tiles left: '+(totalTiles-removedCount)+' • Time: '+fmtTime(seconds);
   $('pauseOverlay').classList.add('show');
 });
 $('resumeBtn').addEventListener('click',function(){paused=false;$('pauseOverlay').classList.remove('show');});
+$('playBtn').addEventListener('click',function(){sndClick();newLevel(save.unlocked);});
+$('startRoadBtn').addEventListener('click',function(){openRoadmap('start');});
+$('startStoreBtn').addEventListener('click',openStore);
+$('pauseHomeBtn').addEventListener('click',function(){sndClick();showStart();});
+$('winHomeBtn').addEventListener('click',function(){sndClick();showStart();});
 $('restartBtn').addEventListener('click',function(){newLevel(level);});
-$('nextBtn').addEventListener('click',function(){if(level>=MAX_LEVEL){$('winOverlay').classList.remove('show');openRoadmap();}else newLevel(level+1);});
+$('nextBtn').addEventListener('click',function(){if(level>=MAX_LEVEL){$('winOverlay').classList.remove('show');openRoadmap('start');}else newLevel(level+1);});
 $('replayBtn').addEventListener('click',function(){newLevel(level);});
 $('loseShuffleBtn').addEventListener('click',function(){$('shuffleBtn').click();});
 $('loseRestartBtn').addEventListener('click',function(){newLevel(level);});
 /* ================= Roadmap (50 levels) ================= */
-function openRoadmap(){
+var roadmapReturn='game';
+function openRoadmap(from){
+  roadmapReturn=(from==='start')?'start':'game';
   paused=true;
+  if($('roadCoins'))$('roadCoins').textContent='🪙 '+save.coins;
+  if($('roadStars'))$('roadStars').textContent='⭐ '+totalStars()+' / '+(MAX_LEVEL*3);
+  if($('roadLevel'))$('roadLevel').textContent='Level '+save.unlocked+' / '+MAX_LEVEL;
   var inner=$('roadInner');inner.innerHTML='';
-  var step=96,topPad=70,H=topPad*2+(MAX_LEVEL-1)*step;
+  var step=122,topPad=104,H=topPad*2+(MAX_LEVEL-1)*step;
   inner.style.height=H+'px';
   var pts=[];
   for(var i=1;i<=MAX_LEVEL;i++){
-    var x=50+32*Math.sin((i-1)*0.85),y=topPad+(i-1)*step;
+    var x=50+32*Math.sin((i-1)*0.85),y=topPad+(MAX_LEVEL-i)*step;
     pts.push(x+','+y);
   }
   var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('id','roadSvg');svg.setAttribute('viewBox','0 0 100 '+H);
   svg.setAttribute('preserveAspectRatio','none');
-  var road=document.createElementNS('http://www.w3.org/2000/svg','polyline');
-  road.setAttribute('points',pts.join(' '));road.setAttribute('fill','none');
-  road.setAttribute('stroke','#c9a227');road.setAttribute('stroke-width','10');
-  road.setAttribute('stroke-linecap','round');road.setAttribute('stroke-linejoin','round');
-  road.setAttribute('vector-effect','non-scaling-stroke');road.setAttribute('opacity','0.55');
-  svg.appendChild(road);inner.appendChild(svg);
+  function roadLine(stroke,width,opacity,dash){
+    var p=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+    p.setAttribute('points',pts.join(' '));p.setAttribute('fill','none');
+    p.setAttribute('stroke',stroke);p.setAttribute('stroke-width',width);
+    p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');
+    p.setAttribute('vector-effect','non-scaling-stroke');p.setAttribute('opacity',opacity);
+    if(dash)p.setAttribute('stroke-dasharray',dash);
+    svg.appendChild(p);
+  }
+  roadLine('#8a6d1a','42','0.95');          /* road edge / shadow */
+  roadLine('#f7ecd2','34','0.97');          /* clear cream road */
+  roadLine('#d9b45b','24','0.55');          /* golden road centre */
+  roadLine('#fff8dc','4','0.9','2 16');     /* dashed centre line */
+  inner.appendChild(svg);
+  /* Royal garden decorations along the road */
+  var decor=['🏮','🌸','🎋','🪷','🌿','🏮','🌺','💎','🎋','🌸'];
+  for(var dy=70,di=0;dy<H-40;dy+=176,di++){
+    var dEl=document.createElement('div');dEl.className='roadDecor';
+    dEl.textContent=decor[di%decor.length];
+    dEl.style.left=(di%2===0?6:94)+'%';
+    dEl.style.top=dy+'px';
+    dEl.style.fontSize=(36+(di%3)*9)+'px';
+    dEl.style.transform='translate(-50%,-50%) rotate('+((di%2===0?-8:8))+'deg)';
+    inner.appendChild(dEl);
+  }
+  var startMark=document.createElement('div');startMark.className='roadMarker';
+  startMark.textContent='🏁 START';
+  startMark.style.left=(50+32*Math.sin(0))+'%';
+  startMark.style.top=(topPad+(MAX_LEVEL-1)*step+74)+'px';
+  inner.appendChild(startMark);
+  var endMark=document.createElement('div');endMark.className='roadMarker';
+  endMark.textContent='👑 ROYAL PALACE';
+  endMark.style.left=(50+32*Math.sin((MAX_LEVEL-1)*0.85))+'%';
+  endMark.style.top=(topPad-72)+'px';
+  inner.appendChild(endMark);
   for(var lv=1;lv<=MAX_LEVEL;lv++){
     (function(l){
       var st=roadmapStateFor(l,save);
       var b=document.createElement('button');
-      b.className='roadNode'+(st==='done'?' done':st==='locked'?' locked':'')+(l===save.unlocked&&st!=='locked'?' current':'');
+      b.className='roadNode'+(st==='done'?' done':st==='locked'?' locked':'')+(l===save.unlocked&&st!=='locked'?' current':'')+(l%10===0?' milestone':'');
       b.style.left=(50+32*Math.sin((l-1)*0.85))+'%';
-      b.style.top=(topPad+(l-1)*step)+'px';
+      b.style.top=(topPad+(MAX_LEVEL-l)*step)+'px';
       var stars=save.stars[l]||0,sh='';
       for(var q=0;q<stars;q++)sh+='⭐';
       b.innerHTML=(st==='locked'?'🔒':l)+'<small>'+sh+'</small>';
@@ -547,16 +679,17 @@ function openRoadmap(){
     })(lv);
   }
   $('levelOverlay').classList.add('show');
-  var curY=topPad+(Math.min(save.unlocked,MAX_LEVEL)-1)*step;
-  setTimeout(function(){$('roadScroll').scrollTop=Math.max(0,curY-180);},30);
+  var curY=topPad+(MAX_LEVEL-Math.min(save.unlocked,MAX_LEVEL))*step;
+  setTimeout(function(){var sc=$('roadScroll');sc.style.scrollBehavior='auto';sc.scrollTop=Math.max(0,curY-sc.clientHeight/2);sc.style.scrollBehavior='';},30);
 }
 function openLevels(){openRoadmap();}
-$('levelsBtn').addEventListener('click',function(){$('pauseOverlay').classList.remove('show');openRoadmap();});
-$('roadBtn').addEventListener('click',openRoadmap);
-$('winLevelsBtn').addEventListener('click',function(){$('winOverlay').classList.remove('show');openRoadmap();});
+$('levelsBtn').addEventListener('click',function(){$('pauseOverlay').classList.remove('show');openRoadmap('game');});
+$('roadBtn').addEventListener('click',function(){openRoadmap('game');});
+$('winLevelsBtn').addEventListener('click',function(){$('winOverlay').classList.remove('show');openRoadmap('start');});
 $('levelCloseBtn').addEventListener('click',function(){
   $('levelOverlay').classList.remove('show');
-  if(!gameOver&&!$('pauseOverlay').classList.contains('show'))paused=false;
+  if(roadmapReturn==='start')showStart();
+  else if(!gameOver&&!$('pauseOverlay').classList.contains('show'))paused=false;
 });
 /* ================= Store ================= */
 var STORE=[
@@ -612,15 +745,15 @@ $('storeFromRoadBtn').addEventListener('click',openStore);
 $('adCoinsBtn').addEventListener('click',watchAdCoins);
 $('storeCloseBtn').addEventListener('click',function(){
   $('storeOverlay').classList.remove('show');
-  if(!gameOver&&!$('pauseOverlay').classList.contains('show')&&!$('levelOverlay').classList.contains('show'))paused=false;
+  if(!gameOver&&!$('pauseOverlay').classList.contains('show')&&!$('levelOverlay').classList.contains('show')&&!$('startOverlay').classList.contains('show'))paused=false;
 });
 /* expose pure logic for headless tests */
 window.__mahjongTest={isFree:isFree,findPair:findPair,assignSolvable:assignSolvable,makePositions:makePositions,TYPES:TYPES,
  layoutFor:layoutFor,levelTileCount:levelTileCount,typeCountFor:typeCountFor,roadmapStateFor:roadmapStateFor,
  STORE:STORE,applyPurchase:applyPurchase,buyItem:buyItem,watchAdCoins:watchAdCoins,MAX_LEVEL:MAX_LEVEL,
  getSave:function(){return save;}};
-newLevel(level);
-openRoadmap();
+newLevel(level,true);
+showStart();
 </script>
 </body>
 </html>
