@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mahjong Royale</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;font-family:Georgia,'Times New Roman',serif;background:#04282c;color:#fff}
+  body{background:radial-gradient(ellipse at 50% 0%,#0d5a5e 0%,#07393e 45%,#032126 100%)}
+  #app{display:flex;flex-direction:column;height:100dvh;width:100%}
+  /* ---------- Top bar ---------- */
+  #topbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.15));border-bottom:2px solid #c9a227;flex-wrap:wrap}
+  #title{font-size:clamp(18px,3.4vw,30px);font-weight:bold;letter-spacing:2px;color:#f5d76e;text-shadow:0 2px 6px #000,0 0 18px rgba(245,215,110,.45);white-space:nowrap}
+  .pill{background:rgba(0,0,0,.5);border:1.5px solid #c9a227;border-radius:999px;padding:4px 12px;font-size:clamp(13px,2vw,17px);color:#ffe9a8;white-space:nowrap}
+  #progressWrap{flex:1;min-width:90px;height:16px;background:rgba(0,0,0,.55);border:1.5px solid #c9a227;border-radius:999px;overflow:hidden}
+  #progressBar{height:100%;width:0%;background:linear-gradient(90deg,#b8860b,#f5d76e,#fff2b0);transition:width .35s}
+  .iconBtn{background:linear-gradient(180deg,#14666b,#0a4046);border:2px solid #c9a227;color:#ffe9a8;border-radius:12px;padding:6px 14px;font-size:clamp(14px,2.2vw,18px);cursor:pointer;font-family:inherit;font-weight:bold}
+  .iconBtn:active{transform:scale(.95)}
+  /* ---------- Board ---------- */
+  #boardWrap{flex:1;position:relative;overflow:hidden}
+  #board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+  .tile{position:absolute;border-radius:12%;cursor:pointer;
+    background:linear-gradient(145deg,#fffdf4 0%,#f7ecd2 55%,#e8d9b0 100%);
+    border:2px solid #c9a227;
+    box-shadow:3px 5px 0 #8a6d1a,5px 8px 10px rgba(0,0,0,.55),inset 0 2px 3px #fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    transition:transform .15s,box-shadow .15s,opacity .25s}
+  .tile .sym{line-height:1;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+  .tile .lbl{font-size:9px;letter-spacing:1px;color:#7a5c10;font-weight:bold;pointer-events:none;text-transform:uppercase}
+  .tile.blocked{filter:brightness(.78) saturate(.8)}
+  .tile.free:hover{filter:brightness(1.06)}
+  .tile.selected{transform:translateY(-8px) scale(1.07);border-color:#ffe259;
+    box-shadow:0 0 0 3px #ffe259,0 0 26px 6px rgba(255,215,0,.85),5px 12px 14px rgba(0,0,0,.6);z-index:999!important}
+  .tile.hint{animation:hintPulse .45s ease-in-out 4;border-color:#2ee66b;box-shadow:0 0 0 3px #2ee66b,0 0 24px 6px rgba(46,230,107,.8)}
+  @keyframes hintPulse{50%{transform:translateY(-7px) scale(1.08)}}
+  .tile.removing{opacity:0;transform:translateY(-26px) scale(1.25) rotate(6deg);pointer-events:none}
+  .tile.shake{animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  /* ---------- Bottom bar ---------- */
+  #bottombar{display:flex;gap:10px;justify-content:center;align-items:center;padding:10px 12px;background:linear-gradient(0deg,rgba(0,0,0,.5),rgba(0,0,0,.15));border-top:2px solid #c9a227;flex-wrap:wrap}
+  .bigBtn{background:linear-gradient(180deg,#1a7a80,#0c4a50);border:2.5px solid #f5d76e;color:#fff8dc;border-radius:16px;
+    padding:12px 22px;font-size:clamp(15px,2.6vw,20px);font-weight:bold;cursor:pointer;font-family:inherit;
+    box-shadow:0 4px 0 #7a5c10,0 7px 14px rgba(0,0,0,.5);min-width:128px}
+  .bigBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #7a5c10}
+  .bigBtn .cnt{display:block;font-size:12px;color:#ffe9a8;font-weight:normal;margin-top:2px}
+  #fsBtn{background:linear-gradient(180deg,#c9a227,#8a6d1a);color:#1d1500}
+  /* ---------- Toast ---------- */
+  #toast{position:fixed;top:74px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);border:2px solid #f5d76e;color:#ffe9a8;
+    padding:10px 22px;border-radius:14px;font-size:clamp(15px,2.6vw,20px);font-weight:bold;z-index:2000;opacity:0;pointer-events:none;transition:opacity .25s;text-align:center;max-width:92vw}
+  #toast.show{opacity:1}
+  /* ---------- Overlays ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(2,20,23,.82);display:none;align-items:center;justify-content:center;z-index:1500;padding:14px}
+  .overlay.show{display:flex}
+  .panel{background:linear-gradient(160deg,#0d4f55,#062e33);border:3px solid #f5d76e;border-radius:24px;padding:26px 30px;text-align:center;
+    box-shadow:0 0 44px rgba(245,215,110,.35),0 18px 40px rgba(0,0,0,.7);max-width:520px;width:100%;max-height:92dvh;overflow-y:auto}
+  .panel h1{color:#f5d76e;font-size:clamp(26px,5vw,40px);letter-spacing:2px;text-shadow:0 2px 8px #000;margin-bottom:8px}
+  .panel p{color:#e8f6f3;font-size:clamp(15px,2.6vw,18px);margin:8px 0;line-height:1.45}
+  .stars{font-size:52px;letter-spacing:8px;margin:8px 0}
+  .stars .off{opacity:.25;filter:grayscale(1)}
+  .panel .bigBtn{display:block;width:100%;margin:10px 0}
+  #levelGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+  .lvlBtn{background:linear-gradient(180deg,#1a7a80,#0c4a50);border:2px solid #c9a227;color:#fff;border-radius:14px;padding:10px 2px;cursor:pointer;font-family:inherit;font-size:18px;font-weight:bold}
+  .lvlBtn small{display:block;font-size:12px;color:#ffe9a8;min-height:15px}
+  .lvlBtn.locked{opacity:.38;cursor:not-allowed}
+  .lvlBtn.current{border-color:#ffe259;box-shadow:0 0 14px rgba(255,215,0,.8)}
+  /* Roadmap */
+  .roadPanel{max-width:640px}
+  #roadScroll{height:min(62dvh,560px);overflow-y:auto;overflow-x:hidden;border:2px solid #c9a227;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#0d5a5e,#04282c 75%);position:relative;scroll-behavior:smooth}
+  #roadInner{position:relative;width:100%}
+  #roadSvg{position:absolute;inset:0;width:100%;height:100%}
+  .roadNode{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;border:3px solid #c9a227;background:linear-gradient(180deg,#1a7a80,#0c4a50);color:#fff;font-family:inherit;font-size:20px;font-weight:bold;cursor:pointer;box-shadow:0 5px 0 #7a5c10,0 8px 16px rgba(0,0,0,.55);z-index:2}
+  .roadNode small{display:block;font-size:11px;color:#ffe259;letter-spacing:1px;min-height:13px}
+  .roadNode.done{background:linear-gradient(180deg,#2e9e4f,#176b32);border-color:#f5d76e}
+  .roadNode.current{background:linear-gradient(180deg,#f5d76e,#c9a227);color:#1d1500;border-color:#fff2b0;animation:roadPulse 1s ease-in-out infinite}
+  .roadNode.current small{color:#7a5c10}
+  .roadNode.locked{background:linear-gradient(180deg,#5a6466,#333b3d);border-color:#7d8a8c;color:#cfd8da;opacity:.75;cursor:not-allowed;box-shadow:none}
+  @keyframes roadPulse{50%{transform:scale(1.14);box-shadow:0 0 0 6px rgba(255,226,89,.45),0 0 30px 8px rgba(255,215,0,.75)}}
+  /* Store */
+  .storeItem{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.35);border:2px solid #c9a227;border-radius:16px;padding:12px;margin:10px 0;text-align:left;flex-wrap:wrap}
+  .storeItem .info{flex:1;min-width:130px}
+  .storeItem .name{font-size:19px;font-weight:bold;color:#ffe9a8}
+  .storeItem .owned{font-size:14px;color:#bfe8df}
+  .buyBtn{background:linear-gradient(180deg,#c9a227,#8a6d1a);border:2px solid #f5d76e;color:#1d1500;border-radius:12px;padding:10px 12px;font-family:inherit;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:0 3px 0 #5c460c}
+  .buyBtn:active{transform:translateY(2px)}
+  .buyBtn.cant{opacity:.45}
+  #adCoinsBtn{background:linear-gradient(180deg,#2e9e4f,#176b32);color:#fff;border-color:#7be495}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div id="title">👑 MAHJONG ROYALE</div>
+    <div class="pill" id="levelPill">Level 1</div>
+    <div class="pill" id="coinPill">🪙 0</div>
+    <div class="pill" id="timePill">⏱ 0:00</div>
+    <div id="progressWrap"><div id="progressBar"></div></div>
+    <button class="iconBtn" id="roadBtn">🗺️ Roadmap</button>
+    <button class="iconBtn" id="storeBtn">🛒 Store</button>
+    <button class="iconBtn" id="soundBtn">🔊</button>
+    <button class="iconBtn" id="pauseBtn">⏸ Pause</button>
+  </div>
+  <div id="boardWrap"><div id="board"></div></div>
+  <div id="bottombar">
+    <button class="bigBtn" id="hintBtn">💡 Hint<span class="cnt" id="hintCnt"></span></button>
+    <button class="bigBtn" id="shuffleBtn">🔀 Shuffle<span class="cnt" id="shuffleCnt"></span></button>
+    <button class="bigBtn" id="undoBtn">↩ Undo<span class="cnt" id="undoCnt"></span></button>
+    <button class="bigBtn" id="fsBtn">⛶ FULL SCREEN</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<div class="overlay" id="pauseOverlay"><div class="panel">
+  <h1>⏸ PAUSED</h1>
+  <p id="pauseInfo"></p>
+  <button class="bigBtn" id="resumeBtn">▶ Resume</button>
+  <button class="bigBtn" id="restartBtn">🔄 Restart Level</button>
+  <button class="bigBtn" id="levelsBtn">🗺️ Roadmap</button>
+  <button class="bigBtn" id="pauseStoreBtn">🛒 Store</button>
+  <button class="bigBtn" id="pauseFsBtn">⛶ FULL SCREEN</button>
+</div></div>
+
+<div class="overlay" id="levelOverlay"><div class="panel roadPanel">
+  <h1>🗺️ ROADMAP</h1>
+  <p>50 levels. Finish a level to unlock the next.<br>🟢 Done &nbsp; 🟡 You are here &nbsp; 🔒 Locked</p>
+  <div id="roadScroll"><div id="roadInner"></div></div>
+  <button class="bigBtn" id="storeFromRoadBtn">🛒 Store</button>
+  <button class="bigBtn" id="levelCloseBtn">✖ Close</button>
+</div></div>
+
+<div class="overlay" id="storeOverlay"><div class="panel">
+  <h1>🛒 STORE</h1>
+  <p id="storeCoins"></p>
+  <div id="storeItems"></div>
+  <button class="bigBtn" id="adCoinsBtn">📺 Watch Ad = +500 Coins</button>
+  <button class="bigBtn" id="storeCloseBtn">✖ Close</button>
+</div></div>
+
+<div class="overlay" id="choiceOverlay"><div class="panel">
+  <h1 id="choiceTitle">💡 HINT</h1>
+  <p id="choiceText"></p>
+  <button class="bigBtn" id="choiceAdBtn">📺 Watch Ad (free 1 use)</button>
+  <button class="bigBtn" id="choiceStoreBtn">🪙 Buy in Store</button>
+  <button class="bigBtn" id="choiceCloseBtn">✖ Close</button>
+</div></div>
+
+<div class="overlay" id="winOverlay"><div class="panel">
+  <h1>🏆 LEVEL COMPLETE!</h1>
+  <div class="stars" id="winStars"></div>
+  <p id="winInfo"></p>
+  <button class="bigBtn" id="nextBtn">▶ Next Level</button>
+  <button class="bigBtn" id="replayBtn">🔄 Replay</button>
+  <button class="bigBtn" id="winLevelsBtn">🗺️ Roadmap</button>
+</div></div>
+
+<div class="overlay" id="loseOverlay"><div class="panel">
+  <h1>😖 NO MOVES LEFT</h1>
+  <p>No matching free pair is available.<br>Shuffle the tiles and keep going!</p>
+  <button class="bigBtn" id="loseShuffleBtn">🔀 Shuffle &amp; Continue</button>
+  <button class="bigBtn" id="loseRestartBtn">🔄 Restart Level</button>
+</div></div>
+
+<script>
+'use strict';
+/* ================= Tile types (16) ================= */
+var TYPES=[
+ {s:'🐉',n:'Dragon'},{s:'🎋',n:'Bamboo'},{s:'🌸',n:'Flower'},{s:'🪙',n:'Coin'},
+ {s:'🌬️',n:'Wind'},{s:'☀️',n:'Sun'},{s:'🌙',n:'Moon'},{s:'⭐',n:'Star'},
+ {s:'🐟',n:'Fish'},{s:'🦚',n:'Peacock'},{s:'🪷',n:'Lotus'},{s:'👑',n:'Crown'},
+ {s:'💎',n:'Gem'},{s:'🏮',n:'Lantern'},{s:'⛰️',n:'Mountain'},{s:'🌊',n:'Wave'}
+];
+/* ================= Save ================= */
+var SAVE_KEY='mahjongRoyaleSave';
+var save={coins:200,unlocked:1,stars:{},level:1,sound:true,hints:3,shuffles:2,undos:3};
+try{var raw=localStorage.getItem(SAVE_KEY);if(raw){var p=JSON.parse(raw);for(var k in p)save[k]=p[k];}}catch(e){}
+if(typeof save.hints!=='number')save.hints=3;
+if(typeof save.shuffles!=='number')save.shuffles=2;
+if(typeof save.undos!=='number')save.undos=3;
+if(save.unlocked>50)save.unlocked=50;
+if(save.level>50)save.level=50;
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+/* ================= Sound (WebAudio, no files) ================= */
+var AC=null;
+function beep(freq,dur,type,vol,when){
+  if(!save.sound)return;
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    var t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||'sine';o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function sndClick(){beep(660,0.07,'triangle',0.12);}
+function sndMatch(){beep(880,0.14,'sine',0.16);beep(1320,0.2,'sine',0.14,0.08);}
+function sndBad(){beep(180,0.16,'square',0.07);}
+function sndWin(){[523,659,784,1046,1318].forEach(function(f,i){beep(f,0.28,'triangle',0.16,i*0.13);});}
+/* ================= Layouts ================= */
+/* layer spec: [cols, rows, offsetX, offsetY] */
+var MAX_LEVEL=50;
+function layoutFor(level){
+  if(level<=1)return[[6,4,0,0],[4,2,1,1],[2,1,2,1.5]];              /* 34 */
+  if(level===2)return[[8,4,0,0],[6,2,1,1],[2,2,3,1]];              /* 48 */
+  if(level===3)return[[8,5,0,0],[6,3,1,1],[2,1,3,2]];              /* 60 */
+  if(level===4)return[[8,6,0,0],[6,3,1,1.5],[4,1,2,2.5],[2,1,3,2.5]];/* 72 */
+  var v=level%3;
+  if(level<=9)return v===0?[[10,5,0,0],[8,3,1,1],[4,1,3,2],[2,1,4,2]]
+                     :v===1?[[10,6,0,0],[6,3,2,1.5],[2,1,4,2.5]]
+                     :[[9,6,0,0],[8,3,0.5,1.5],[2,1,3.5,2.5]];     /* 80 */
+  if(level<=14)return v===0?[[10,6,0,0],[8,2,1,2],[4,2,3,2]]
+                      :v===1?[[11,5,0,0],[9,3,1,1],[2,1,4.5,2]]
+                      :[[10,7,0,0],[7,2,1.5,2.5]];                  /* 84 */
+  if(level<=19)return v===0?[[11,6,0,0],[8,2,1.5,2],[6,1,2.5,2.5]]
+                      :v===1?[[11,7,0,0],[11,1,0,3]]
+                      :[[10,7,0,0],[9,2,0.5,2.5]];                  /* 88 */
+  if(level<=29)return v===0?[[11,6,0,0],[9,2,1,2],[4,2,3.5,2]]
+                      :v===1?[[12,6,0,0],[8,2,2,2],[4,1,4,2.5]]
+                      :[[11,7,0,0],[7,2,2,2.5],[1,1,5,3]];          /* 92 */
+  if(level<=39)return v===0?[[12,6,0,0],[8,2,2,2],[4,2,4,2]]
+                      :v===1?[[12,7,0,0],[6,2,3,2.5]]
+                      :[[11,7,0,0],[9,2,1,2.5],[1,1,5,3]];          /* 96 */
+  return v===0?[[12,5,0,0],[10,3,1,1],[6,1,3,2]]
+        :v===1?[[12,6,0,0],[10,2,1,2],[4,1,4,2.5]]
+        :[[11,8,0,0],[8,1,1.5,3.5]];                                /* 96 */
+}
+function typeCountFor(level){return Math.min(TYPES.length,8+Math.ceil(level/3));}
+function levelTileCount(level){return makePositions(level).length;}
+function roadmapStateFor(lv,sv){
+  if(lv>sv.unlocked)return'locked';
+  if(sv.stars[lv])return'done';
+  return'current';
+}
+function makePositions(level){
+  var pos=[],spec=layoutFor(level);
+  spec.forEach(function(L,z){
+    for(var y=0;y<L[1];y++)for(var x=0;x<L[0];x++)
+      pos.push({x:x+L[2],y:y+L[3],z:z});
+  });
+  return pos;
+}
+/* ================= Core rules (pure, testable) ================= */
+function isFree(tile,tiles){
+  /* covered from above? */
+  for(var i=0;i<tiles.length;i++){var t=tiles[i];
+    if(t===tile||t.removed)continue;
+    if(t.z>tile.z&&Math.abs(t.x-tile.x)<1&&Math.abs(t.y-tile.y)<1)return false;
+  }
+  var left=false,right=false;
+  for(var j=0;j<tiles.length;j++){var u=tiles[j];
+    if(u===tile||u.removed||u.z!==tile.z)continue;
+    if(Math.abs(u.y-tile.y)<1){
+      if(Math.abs(u.x-(tile.x-1))<0.01)left=true;
+      if(Math.abs(u.x-(tile.x+1))<0.01)right=true;
+    }
+  }
+  return !left||!right;
+}
+function findPair(tiles){
+  var free=tiles.filter(function(t){return !t.removed&&isFree(t,tiles);});
+  for(var i=0;i<free.length;i++)for(var j=i+1;j<free.length;j++)
+    if(free[i].type===free[j].type)return[free[i],free[j]];
+  return null;
+}
+function shuffleArr(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+/* Assign types so the board is guaranteed solvable:
+   repeatedly take two currently-free tiles, give them the same type, remove them. */
+function assignSolvable(tiles,typeCount){
+  for(var attempt=0;attempt<60;attempt++){
+    var work=tiles.map(function(t){return{x:t.x,y:t.y,z:t.z,ref:t,removed:false};});
+    var pairTypes=[];
+    var nPairs=tiles.length/2;
+    var tc=typeCount||TYPES.length;
+    for(var i=0;i<nPairs;i++)pairTypes.push(i%tc);
+    shuffleArr(pairTypes);
+    var ok=true,pi=0;
+    while(pi<nPairs){
+      var free=work.filter(function(t){return !t.removed&&isFree(t,work);});
+      if(free.length<2){ok=false;break;}
+      shuffleArr(free);
+      var a=free[0],b=free[1];
+      a.ref.type=pairTypes[pi];b.ref.type=pairTypes[pi];pi++;
+      a.removed=true;b.removed=true;
+    }
+    if(ok)return true;
+  }
+  return false;
+}
+/* ================= Game state ================= */
+var tiles=[],selected=null,level=save.level||1,totalTiles=0,removedCount=0;
+var hintsUsed=0,moves=0,pendingChoice=null;
+var undoStack=[],seconds=0,timerId=null,paused=false,gameOver=false;
+var $=function(id){return document.getElementById(id);};
+var boardEl=$('board'),toastTimer=null;
+function toast(msg){
+  var el=$('toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show');},2400);
+}
+/* Rewarded-ad hook: real SDK can set window.__rewardedHook(cb); local fallback grants. */
+function rewarded(cb){
+  if(typeof window.__rewardedHook==='function'){
+    try{window.__rewardedHook(function(ok){cb(ok!==false);});return;}catch(e){}
+  }
+  toast('📺 Ad reward granted (test)');
+  cb(true);
+}
+function fmtTime(s){return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+function updateHUD(){
+  $('levelPill').textContent='Level '+level;
+  $('coinPill').textContent='🪙 '+save.coins;
+  $('timePill').textContent='⏱ '+fmtTime(seconds);
+  $('progressBar').style.width=(totalTiles?Math.round(removedCount/totalTiles*100):0)+'%';
+  $('hintCnt').textContent=save.hints>0?('Owned: '+save.hints):'📺 Ad / 🛒 Store';
+  $('shuffleCnt').textContent=save.shuffles>0?('Owned: '+save.shuffles):'📺 Ad / 🛒 Store';
+  $('undoCnt').textContent=save.undos>0?('Owned: '+save.undos):'📺 Ad / 🛒 Store';
+  $('soundBtn').textContent=save.sound?'🔊':'🔇';
+}
+function startTimer(){
+  clearInterval(timerId);
+  timerId=setInterval(function(){if(!paused&&!gameOver){seconds++;$('timePill').textContent='⏱ '+fmtTime(seconds);}},1000);
+}
+/* ================= Board rendering ================= */
+function tileSize(){
+  var wrap=$('boardWrap'),maxX=0,maxY=0;
+  tiles.forEach(function(t){maxX=Math.max(maxX,t.x+1);maxY=Math.max(maxY,t.y+1);});
+  var availW=wrap.clientWidth-16,availH=wrap.clientHeight-16;
+  var tw=Math.min(availW/maxX,availH/(maxY*1.28),86);
+  return{w:tw,h:tw*1.28,unitsX:maxX,unitsY:maxY};
+}
+function render(){
+  var sz=tileSize();
+  boardEl.style.width=(sz.unitsX*sz.w)+'px';
+  boardEl.style.height=(sz.unitsY*sz.h)+'px';
+  boardEl.innerHTML='';
+  tiles.forEach(function(t){
+    if(t.removed)return;
+    var d=document.createElement('div');
+    d.className='tile'+(isFree(t,tiles)?' free':' blocked')+(selected===t?' selected':'');
+    d.style.width=sz.w+'px';d.style.height=sz.h+'px';
+    d.style.left=(t.x*sz.w+t.z*4)+'px';
+    d.style.top=(t.y*sz.h-t.z*5)+'px';
+    d.style.zIndex=t.z*100+Math.round(t.y*2)+(selected===t?500:0);
+    var sym=document.createElement('div');sym.className='sym';
+    sym.style.fontSize=Math.max(16,sz.w*0.52)+'px';
+    sym.textContent=TYPES[t.type].s;
+    var lbl=document.createElement('div');lbl.className='lbl';
+    lbl.style.fontSize=Math.max(7,sz.w*0.13)+'px';
+    lbl.textContent=TYPES[t.type].n;
+    d.appendChild(sym);d.appendChild(lbl);
+    d.addEventListener('pointerdown',function(ev){ev.preventDefault();onTile(t,d);});
+    t.el=d;
+    boardEl.appendChild(d);
+  });
+  updateHUD();
+}
+window.addEventListener('resize',function(){if(tiles.length)render();});
+/* ================= Gameplay ================= */
+function onTile(t,el){
+  if(paused||gameOver||t.removed)return;
+  if(!isFree(t,tiles)){
+    sndBad();el.classList.add('shake');
+    setTimeout(function(){el.classList.remove('shake');},320);
+    toast('🔒 Tile is blocked! Pick a free tile.');
+    return;
+  }
+  if(selected===t){selected=null;sndClick();render();return;}
+  if(!selected){selected=t;sndClick();render();return;}
+  if(selected.type===t.type){
+    var a=selected,b=t;selected=null;moves++;
+    undoStack.push([a,b]);
+    a.removed=true;b.removed=true;removedCount+=2;
+    sndMatch();
+    [a,b].forEach(function(x){if(x.el)x.el.classList.add('removing');});
+    save.coins+=5;persist();
+    setTimeout(function(){render();checkEnd();},260);
+    updateHUD();
+  }else{
+    sndBad();
+    if(selected.el){selected.el.classList.add('shake');}
+    selected=t;
+    setTimeout(render,180);
+    toast('❌ Not a match');
+  }
+}
+function checkEnd(){
+  if(removedCount>=totalTiles){winLevel();return;}
+  if(!findPair(tiles)){
+    gameOver=true;sndBad();
+    $('loseOverlay').classList.add('show');
+  }
+}
+function winLevel(){
+  gameOver=true;sndWin();
+  var par=totalTiles*4; /* seconds par */
+  var stars=seconds<=par&&hintsUsed===0?3:(seconds<=par*1.8?2:1);
+  var reward=Math.min(150,40+stars*20+level);
+  save.coins+=reward;
+  if(!save.stars[level]||save.stars[level]<stars)save.stars[level]=stars;
+  if(save.unlocked<Math.min(MAX_LEVEL,level+1))save.unlocked=Math.min(MAX_LEVEL,level+1);
+  $('nextBtn').textContent=level>=MAX_LEVEL?'🗺️ Roadmap':'▶ Next Level';
+  persist();
+  var sh='';
+  for(var i=1;i<=3;i++)sh+='<span class="'+(i<=stars?'':'off')+'">⭐</span>';
+  $('winStars').innerHTML=sh;
+  $('winInfo').innerHTML='Level '+level+' finished in <b>'+fmtTime(seconds)+'</b><br>Reward: <b>🪙 +'+reward+' coins</b>';
+  $('winOverlay').classList.add('show');
+  updateHUD();
+}
+function newLevel(lv){
+  level=lv;save.level=lv;persist();
+  var pos=makePositions(lv);
+  tiles=pos.map(function(p,i){return{id:i,x:p.x,y:p.y,z:p.z,type:0,removed:false,el:null};});
+  assignSolvable(tiles,typeCountFor(lv));
+  totalTiles=tiles.length;removedCount=0;selected=null;
+  hintsUsed=0;moves=0;
+  undoStack=[];seconds=0;paused=false;gameOver=false;
+  ['pauseOverlay','winOverlay','loseOverlay','levelOverlay','storeOverlay','choiceOverlay'].forEach(function(id){$(id).classList.remove('show');});
+  render();startTimer();
+  toast('👑 Level '+lv+' — match two free tiles!');
+}
+/* ================= Buttons ================= */
+/* Dual route: use owned inventory, else choice panel (ad or store) */
+function useOrInventory(key,what,icon,cb){
+  if(save[key]>0){save[key]--;persist();updateHUD();cb();return;}
+  pendingChoice={key:key,what:what,cb:cb};
+  $('choiceTitle').textContent=icon+' '+what.toUpperCase();
+  $('choiceText').innerHTML='You have no '+what+' left.<br>Watch an ad for 1 free use, or buy from the Store with coins.';
+  paused=true;
+  $('choiceOverlay').classList.add('show');
+}
+$('choiceAdBtn').addEventListener('click',function(){
+  if(!pendingChoice)return;
+  var pc=pendingChoice;pendingChoice=null;
+  $('choiceOverlay').classList.remove('show');
+  rewarded(function(ok){
+    if(ok){toast('📺 +1 '+pc.what+' from ad!');if(!gameOver)paused=false;pc.cb();}
+    else{toast('📺 Ad not completed');if(!gameOver)paused=false;}
+    updateHUD();
+  });
+});
+$('choiceStoreBtn').addEventListener('click',function(){
+  pendingChoice=null;
+  $('choiceOverlay').classList.remove('show');
+  openStore();
+});
+$('choiceCloseBtn').addEventListener('click',function(){
+  pendingChoice=null;
+  $('choiceOverlay').classList.remove('show');
+  if(!gameOver&&!$('pauseOverlay').classList.contains('show'))paused=false;
+});
+$('hintBtn').addEventListener('click',function(){
+  if(paused||gameOver)return;
+  var pair=findPair(tiles);
+  if(!pair){toast('😖 No moves — use Shuffle!');return;}
+  useOrInventory('hints','Hint','💡',function(){
+    hintsUsed++;sndClick();
+    pair.forEach(function(t){if(t.el)t.el.classList.add('hint');});
+    setTimeout(render,1900);updateHUD();
+  });
+});
+function doShuffle(){
+  var remaining=tiles.filter(function(t){return !t.removed;});
+  assignSolvable(remaining,typeCountFor(level));
+  selected=null;undoStack=[];
+  sndMatch();render();
+  toast('🔀 Tiles shuffled!');
+  if(!findPair(tiles)&&removedCount<totalTiles)doShuffle();
+}
+$('shuffleBtn').addEventListener('click',function(){
+  if(paused&&!gameOver)return;
+  useOrInventory('shuffles','Shuffle','🔀',function(){
+    gameOver=false;paused=false;$('loseOverlay').classList.remove('show');
+    doShuffle();updateHUD();
+  });
+});
+$('undoBtn').addEventListener('click',function(){
+  if(paused||gameOver)return;
+  if(!undoStack.length){toast('↩ Nothing to undo');return;}
+  useOrInventory('undos','Undo','↩',function(){
+    var pair=undoStack.pop();
+    pair.forEach(function(t){t.removed=false;});
+    removedCount-=2;selected=null;sndClick();render();updateHUD();
+  });
+});
+function goFullscreen(){
+  var el=document.documentElement;
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(el.requestFullscreen)el.requestFullscreen();
+    else toast('⛶ Full screen not supported here');
+  }catch(e){toast('⛶ Full screen not supported here');}
+  setTimeout(render,350);
+}
+$('fsBtn').addEventListener('click',goFullscreen);
+$('pauseFsBtn').addEventListener('click',goFullscreen);
+$('soundBtn').addEventListener('click',function(){
+  save.sound=!save.sound;persist();updateHUD();
+  toast(save.sound?'🔊 Sound ON':'🔇 Sound OFF');
+  if(save.sound)sndClick();
+});
+$('pauseBtn').addEventListener('click',function(){
+  paused=true;
+  $('pauseInfo').innerHTML='Level '+level+' • Tiles left: '+(totalTiles-removedCount)+' • Time: '+fmtTime(seconds);
+  $('pauseOverlay').classList.add('show');
+});
+$('resumeBtn').addEventListener('click',function(){paused=false;$('pauseOverlay').classList.remove('show');});
+$('restartBtn').addEventListener('click',function(){newLevel(level);});
+$('nextBtn').addEventListener('click',function(){if(level>=MAX_LEVEL){$('winOverlay').classList.remove('show');openRoadmap();}else newLevel(level+1);});
+$('replayBtn').addEventListener('click',function(){newLevel(level);});
+$('loseShuffleBtn').addEventListener('click',function(){$('shuffleBtn').click();});
+$('loseRestartBtn').addEventListener('click',function(){newLevel(level);});
+/* ================= Roadmap (50 levels) ================= */
+function openRoadmap(){
+  paused=true;
+  var inner=$('roadInner');inner.innerHTML='';
+  var step=96,topPad=70,H=topPad*2+(MAX_LEVEL-1)*step;
+  inner.style.height=H+'px';
+  var pts=[];
+  for(var i=1;i<=MAX_LEVEL;i++){
+    var x=50+32*Math.sin((i-1)*0.85),y=topPad+(i-1)*step;
+    pts.push(x+','+y);
+  }
+  var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('id','roadSvg');svg.setAttribute('viewBox','0 0 100 '+H);
+  svg.setAttribute('preserveAspectRatio','none');
+  var road=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+  road.setAttribute('points',pts.join(' '));road.setAttribute('fill','none');
+  road.setAttribute('stroke','#c9a227');road.setAttribute('stroke-width','10');
+  road.setAttribute('stroke-linecap','round');road.setAttribute('stroke-linejoin','round');
+  road.setAttribute('vector-effect','non-scaling-stroke');road.setAttribute('opacity','0.55');
+  svg.appendChild(road);inner.appendChild(svg);
+  for(var lv=1;lv<=MAX_LEVEL;lv++){
+    (function(l){
+      var st=roadmapStateFor(l,save);
+      var b=document.createElement('button');
+      b.className='roadNode'+(st==='done'?' done':st==='locked'?' locked':'')+(l===save.unlocked&&st!=='locked'?' current':'');
+      b.style.left=(50+32*Math.sin((l-1)*0.85))+'%';
+      b.style.top=(topPad+(l-1)*step)+'px';
+      var stars=save.stars[l]||0,sh='';
+      for(var q=0;q<stars;q++)sh+='⭐';
+      b.innerHTML=(st==='locked'?'🔒':l)+'<small>'+sh+'</small>';
+      b.addEventListener('click',function(){
+        if(st==='locked'){sndBad();toast('🔒 Finish level '+(l-1)+' first!');return;}
+        newLevel(l);
+      });
+      inner.appendChild(b);
+    })(lv);
+  }
+  $('levelOverlay').classList.add('show');
+  var curY=topPad+(Math.min(save.unlocked,MAX_LEVEL)-1)*step;
+  setTimeout(function(){$('roadScroll').scrollTop=Math.max(0,curY-180);},30);
+}
+function openLevels(){openRoadmap();}
+$('levelsBtn').addEventListener('click',function(){$('pauseOverlay').classList.remove('show');openRoadmap();});
+$('roadBtn').addEventListener('click',openRoadmap);
+$('winLevelsBtn').addEventListener('click',function(){$('winOverlay').classList.remove('show');openRoadmap();});
+$('levelCloseBtn').addEventListener('click',function(){
+  $('levelOverlay').classList.remove('show');
+  if(!gameOver&&!$('pauseOverlay').classList.contains('show'))paused=false;
+});
+/* ================= Store ================= */
+var STORE=[
+ {key:'hints',icon:'💡',name:'Hints',packPrice:2000,singlePrice:500},
+ {key:'shuffles',icon:'🔀',name:'Shuffles',packPrice:2000,singlePrice:500},
+ {key:'undos',icon:'↩',name:'Undos',packPrice:1500,singlePrice:400}
+];
+function applyPurchase(sv,item,qty,price){
+  if(sv.coins<price)return false;
+  sv.coins-=price;sv[item.key]=(sv[item.key]||0)+qty;return true;
+}
+function buyItem(item,qty,price){
+  if(!applyPurchase(save,item,qty,price)){
+    sndBad();toast('🪙 Not enough coins! Watch an ad for +500.');
+    return false;
+  }
+  persist();sndMatch();renderStore();updateHUD();
+  toast('🛒 +'+qty+' '+item.name+' added!');
+  return true;
+}
+function watchAdCoins(){
+  rewarded(function(ok){
+    if(ok){save.coins+=500;persist();sndMatch();renderStore();updateHUD();toast('📺 +500 coins!');}
+    else toast('📺 Ad not completed');
+  });
+}
+function renderStore(){
+  $('storeCoins').innerHTML='Your coins: <b>🪙 '+save.coins+'</b><br>Owned — 💡 '+save.hints+' &nbsp; 🔀 '+save.shuffles+' &nbsp; ↩ '+save.undos;
+  var wrap=$('storeItems');wrap.innerHTML='';
+  STORE.forEach(function(item){
+    var row=document.createElement('div');row.className='storeItem';
+    var info=document.createElement('div');info.className='info';
+    info.innerHTML='<div class="name">'+item.icon+' '+item.name+'</div><div class="owned">Owned: '+save[item.key]+'</div>';
+    row.appendChild(info);
+    [[1,item.singlePrice],[5,item.packPrice]].forEach(function(opt){
+      var b=document.createElement('button');
+      b.className='buyBtn'+(save.coins<opt[1]?' cant':'');
+      b.textContent='Buy '+opt[0]+' — 🪙 '+opt[1].toLocaleString();
+      b.addEventListener('click',function(){buyItem(item,opt[0],opt[1]);});
+      row.appendChild(b);
+    });
+    wrap.appendChild(row);
+  });
+}
+function openStore(){
+  if(!gameOver)paused=true;
+  renderStore();
+  $('storeOverlay').classList.add('show');
+}
+$('storeBtn').addEventListener('click',openStore);
+$('pauseStoreBtn').addEventListener('click',openStore);
+$('storeFromRoadBtn').addEventListener('click',openStore);
+$('adCoinsBtn').addEventListener('click',watchAdCoins);
+$('storeCloseBtn').addEventListener('click',function(){
+  $('storeOverlay').classList.remove('show');
+  if(!gameOver&&!$('pauseOverlay').classList.contains('show')&&!$('levelOverlay').classList.contains('show'))paused=false;
+});
+/* expose pure logic for headless tests */
+window.__mahjongTest={isFree:isFree,findPair:findPair,assignSolvable:assignSolvable,makePositions:makePositions,TYPES:TYPES,
+ layoutFor:layoutFor,levelTileCount:levelTileCount,typeCountFor:typeCountFor,roadmapStateFor:roadmapStateFor,
+ STORE:STORE,applyPurchase:applyPurchase,buyItem:buyItem,watchAdCoins:watchAdCoins,MAX_LEVEL:MAX_LEVEL,
+ getSave:function(){return save;}};
+newLevel(level);
+openRoadmap();
+</script>
+</body>
+</html>
